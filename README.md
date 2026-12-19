@@ -16,9 +16,9 @@ An IoT and Machine Learning-based predictive maintenance system for real-time mo
 
 | Sl. No. | Name | USN |
 |---|---|---|
-| 1 | [Chetan M Irtikoppa] | [1BM26SCS10] |
-| 2 | [Manthesh C] | [1BM26SCS16] |
-| 3 | [NK Deepika] | [1BM26SCS19] |
+| 1 | Chetan M Irtikoppa | 1BM26SCS10 |
+| 2 | Manthesh C | 1BM26SCS16 |
+| 3 | NK Deepika | 1BM26SCS19 |
 
 ## 3. Project Guide
 
