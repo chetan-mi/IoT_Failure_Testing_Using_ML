@@ -22,8 +22,8 @@ An IoT and Machine Learning-based predictive maintenance system for real-time mo
 
 ## 3. Project Guide
 
-- **Guide Name:** [Dr. Umadevi V]
-- **Designation:** [Associate Professor]
+- **Guide Name:** Dr. Umadevi V
+- **Designation:** Associate Professor
 - **Department:** Computer Science and Engineering
 
 ## 4. College Affiliation
