@@ -284,7 +284,7 @@ esp32_motor_failure_ml_project/
 
 **GitHub Repository:** https://github.com/chetan-mi/IoT_Failure_Testing_Using_ML
 
-**GitHub Pages Website:** [Insert GitHub Pages URL]
+**GitHub Pages Website:** https://chetan-mi.github.io/IoT_Failure_Testing_Using_ML/
 
 ## 16. Expected Outcomes
 
