@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Motor Health Dashboard · Edge AI Predictive Maintenance</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <p class="eyebrow">ESP32 · IoT · PREDICTIVE MAINTENANCE & EDGE AI</p>
+    <h1>Motor Failure Prediction Dashboard</h1>
+    <p class="sub">Real-Time Health Scoring, Failure Probability & Rolling Degradation Forecasting</p>
+  </div>
+  <div class="connection">
+    <i id="dot" class="dot"></i>
+    <span id="connectionText">Waiting for ESP32</span>
+  </div>
+</header>
+
+<main>
+  <!-- Connection & Hardware Control Bar -->
+  <section class="config-bar">
+    <div class="config-card wifi-card">
+      <div class="card-title">📡 Wi-Fi Setup</div>
+      <p>ESP32 HTTP Target:</p>
+      <code id="serverUrl">http://...:5000/sensor</code>
+      <small id="ipNotice">Laptop & ESP32 must be on the same Wi-Fi / Hotspot</small>
+    </div>
+
+    <div class="config-card serial-card">
+      <div class="card-title">🔌 USB Serial Bridge (Direct Cable Mode)</div>
+      <div class="serial-controls">
+        <select id="portSelect">
+          <option value="COM5">COM5 (ESP32)</option>
+        </select>
+        <button class="btn btn-secondary" title="Refresh COM ports" onclick="loadSerialPorts()">↻</button>
+        <button id="btnSerial" class="btn btn-primary" onclick="toggleSerial()">Connect USB</button>
+      </div>
+      <p id="serialStatusText" class="serial-status">Status: Disconnected</p>
+    </div>
+
+    <div class="config-card motor-card">
+      <div class="card-title">⚡ Motor Hardware Controls</div>
+      <div class="btn-group">
+        <button class="btn btn-success" onclick="sendCmd('r')">▶ Start (r)</button>
+        <button class="btn btn-danger" onclick="sendCmd('s')">⏹ Stop (s)</button>
+        <button class="btn btn-secondary" onclick="sendCmd('+')">▲ Speed +</button>
+        <button class="btn btn-secondary" onclick="sendCmd('-')">▼ Speed -</button>
+      </div>
+      <small>Commands sent via USB Serial or queued over Wi-Fi</small>
+    </div>
+  </section>
+
+  <!-- Live Prediction & Status Banner -->
+  <section class="status">
+    <div>
+      <small>ML PREDICTED CONDITION</small>
+      <h2 id="prediction">Waiting for sensor data</h2>
+      <p id="predictionType">Model status: loading</p>
+      <p id="forecastDetail" class="forecast-detail">Connect ESP32 or click a simulation button to run ML failure prediction.</p>
+    </div>
+    <div class="status-right">
+      <small>LAST TELEMETRY PACKET</small>
+      <strong id="lastSeen">—</strong>
+      <div class="sim-group">
+        <span>Simulate:</span>
+        <button class="btn btn-sm btn-success" onclick="simulate('NORMAL')">Normal</button>
+        <button class="btn btn-sm btn-warn" onclick="simulate('EARLY_WARNING')">Early Warning</button>
+        <button class="btn btn-sm btn-warn" onclick="simulate('BEARING_FAULT')">Bearing Fault</button>
+        <button class="btn btn-sm btn-danger" onclick="simulate('OVERLOAD')">Overload</button>
+        <button class="btn btn-sm btn-danger" onclick="simulate('OVERHEATING')">Overheating</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Predictive Maintenance Analytics Row -->
+  <section class="predictive-grid">
+    <article class="pred-card">
+      <div class="pred-head">
+        <span>MOTOR HEALTH SCORE</span>
+        <b id="healthScore">—</b>
+      </div>
+      <div class="bar-track"><div id="healthBar" class="bar-fill" style="width:0%"></div></div>
+      <div class="pred-meta">
+        <span>Failure Risk: <strong id="failureRisk">—</strong></span>
+        <span id="isoStatus">Anomaly Check: —</span>
+      </div>
+    </article>
+
+    <article class="pred-card">
+      <div class="pred-head">
+        <span>PREDICTIVE FORECAST & TREND</span>
+        <strong id="forecastStatus" class="forecast-badge">—</strong>
+      </div>
+      <div class="pred-stats">
+        <div><small>Expected Current (PWM)</small><b id="expectedCurrent">—</b></div>
+        <div><small>Actual Current</small><b id="actualCurrentCompare">—</b></div>
+        <div><small>Thermal Slope</small><b id="tempSlope">—</b></div>
+        <div><small>Vibration Rate</small><b id="vibRate">—</b></div>
+      </div>
+    </article>
+
+    <article class="pred-card">
+      <div class="pred-head">
+        <span>FAULT PROBABILITY BREAKDOWN</span>
+        <small>Random Forest</small>
+      </div>
+      <div id="probBars" class="prob-list">
+        <div class="prob-empty">Waiting for prediction...</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Sensor Metric Cards -->
+  <section class="cards">
+    <article>
+      <span>Temperature</span>
+      <b id="temperature">—</b>
+      <small>°C (DHT22)</small>
+    </article>
+    <article>
+      <span>Humidity</span>
+      <b id="humidity">—</b>
+      <small>% RH (DHT22)</small>
+    </article>
+    <article>
+      <span>Motor Current</span>
+      <b id="current">—</b>
+      <small>A (ACS712)</small>
+    </article>
+    <article>
+      <span>Acceleration</span>
+      <b id="acceleration">—</b>
+      <small>m/s² (MPU6050)</small>
+    </article>
+    <article>
+      <span>Vibration Trigger</span>
+      <b id="vibration">—</b>
+      <small>SW-420 Digital</small>
+    </article>
+    <article>
+      <span>Motor State</span>
+      <b id="motor">—</b>
+      <small id="speed">PWM Duty: —</small>
+    </article>
+  </section>
+
+  <!-- Telemetry Trend Charts -->
+  <section class="charts">
+    <article>
+      <h3>Temperature (°C)</h3>
+      <canvas id="tempChart"></canvas>
+    </article>
+    <article>
+      <h3>Current (A)</h3>
+      <canvas id="currentChart"></canvas>
+    </article>
+    <article>
+      <h3>Acceleration (m/s²)</h3>
+      <canvas id="accelChart"></canvas>
+    </article>
+    <article>
+      <h3>Gyroscope (rad/s)</h3>
+      <canvas id="gyroChart"></canvas>
+    </article>
+  </section>
+
+  <!-- System Info & Table -->
+  <section class="panel">
+    <div class="head">
+      <div>
+        <h3>Model Intelligence & Training Dataset</h3>
+        <p id="modelMessage">Loading model information…</p>
+        <p id="datasetSource" class="dataset-source">Dataset: loading…</p>
+      </div>
+      <a href="/download/csv" class="btn btn-primary">📥 Download Sensor CSV</a>
+    </div>
+
+    <div class="note">
+      🧠 <b>Predictive ML Engine:</b> Combines a <b>Random Forest Classifier</b> trained on the <b>UCI AI4I 2020 Predictive Maintenance Dataset (10,000 samples)</b> calibrated to your 3V DC motor, an <b>Isolation Forest</b> anomaly detector, and a <b>Speed-Current Regression Baseline</b> with rolling-window thermal/vibration trend forecasting.
+    </div>
+
+    <h3>Recent Telemetry Stream</h3>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Temp (°C)</th>
+            <th>Current (A)</th>
+            <th>Accel (m/s²)</th>
+            <th>Vibration</th>
+            <th>Motor</th>
+            <th>ML Diagnosis</th>
+          </tr>
+        </thead>
+        <tbody id="recentRows">
+          <tr><td colspan="7">No readings received yet. Connect ESP32 or click a simulation button above.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  ESP32 Edge AI Motor Failure Prediction System · UCI AI4I 2020 + Random Forest + Isolation Forest
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
