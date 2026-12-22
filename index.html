@@ -2,356 +2,392 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESP32 Motor Predictive Maintenance</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ESP32-based motor failure monitoring and predictive maintenance using machine learning.">
+  <title>ESP32 Motor Failure Monitoring | BMSCE</title>
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #0f172a;
-    color: #e2e8f0;
-    line-height: 1.7;
-}
-
-header {
-    background: #111827;
-    padding: 25px 8%;
-    border-bottom: 1px solid #334155;
-}
-
-header h1 {
-    color: #38bdf8;
-    font-size: 25px;
-}
-
-nav {
-    margin-top: 12px;
-}
-
-nav a {
-    color: #cbd5e1;
-    text-decoration: none;
-    margin-right: 18px;
-    font-size: 14px;
-}
-
-.hero {
-    padding: 80px 8%;
-    text-align: center;
-    background: linear-gradient(135deg, #0f172a, #164e63);
-}
-
-.hero h2 {
-    font-size: 38px;
-    color: white;
-    margin-bottom: 18px;
-}
-
-.hero p {
-    max-width: 800px;
-    margin: auto;
-    color: #cbd5e1;
-}
-
-.btn {
-    display: inline-block;
-    margin-top: 25px;
-    padding: 12px 25px;
-    background: #0284c7;
-    color: white;
-    text-decoration: none;
-    border-radius: 7px;
-}
-
-section {
-    padding: 55px 8%;
-}
-
-section h2 {
-    color: #38bdf8;
-    margin-bottom: 22px;
-    font-size: 27px;
-}
-
-.card-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-}
-
-.card {
-    background: #1e293b;
-    padding: 22px;
-    border-radius: 10px;
-    border: 1px solid #334155;
-}
-
-.card h3 {
-    color: #7dd3fc;
-    margin-bottom: 10px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 15px;
-    background: #1e293b;
-}
-
-th, td {
-    padding: 13px;
-    border: 1px solid #475569;
-    text-align: left;
-}
-
-th {
-    color: #7dd3fc;
-}
-
-.team {
-    background: #1e293b;
-    padding: 20px;
-    border-radius: 10px;
-}
-
-footer {
-    background: #020617;
-    text-align: center;
-    padding: 25px;
-    color: #94a3b8;
-}
-
-a {
-    color: #38bdf8;
-}
-
-@media(max-width:600px) {
-    .hero h2 {
-        font-size: 27px;
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f7fb;
+      color: #263238;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #102a43, #176b87);
+      color: white;
+      text-align: center;
+      padding: 55px 20px;
+    }
+
+    header h1 {
+      max-width: 950px;
+      margin: 0 auto 15px;
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.2;
+    }
+
+    header p {
+      font-size: 17px;
+      color: #e0f2f7;
+    }
+
+    nav {
+      background: #0b2538;
+      padding: 13px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
     nav a {
-        display: inline-block;
-        margin-bottom: 8px;
+      color: white;
+      text-decoration: none;
+      margin: 0 13px;
+      font-size: 14px;
+      font-weight: bold;
     }
-}
-</style>
+
+    nav a:hover {
+      color: #7dd3fc;
+    }
+
+    .container {
+      width: min(1050px, 92%);
+      margin: 30px auto;
+    }
+
+    section {
+      background: white;
+      padding: 28px;
+      margin-bottom: 22px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    }
+
+    h2 {
+      color: #125b78;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #dceef4;
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      color: #176b87;
+      margin: 15px 0 8px;
+    }
+
+    ul {
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 7px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+
+    .team-card {
+      background: #f0f7fa;
+      padding: 18px;
+      border-radius: 9px;
+      border-left: 4px solid #176b87;
+    }
+
+    .team-card strong {
+      display: block;
+      color: #123b50;
+    }
+
+    .button {
+      display: inline-block;
+      background: #087ea4;
+      color: white;
+      text-decoration: none;
+      padding: 12px 20px;
+      margin: 8px 8px 0 0;
+      border-radius: 7px;
+      font-weight: bold;
+    }
+
+    .button:hover {
+      background: #075b78;
+    }
+
+    .button.secondary {
+      background: #263f59;
+    }
+
+    .button.secondary:hover {
+      background: #14283b;
+    }
+
+    .notice {
+      background: #fff8e6;
+      border-left: 4px solid #e0a526;
+      padding: 14px;
+      border-radius: 6px;
+      margin-top: 12px;
+    }
+
+    .metric-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .metric-table th,
+    .metric-table td {
+      border: 1px solid #d7e1e8;
+      padding: 11px;
+      text-align: left;
+    }
+
+    .metric-table th {
+      background: #eaf4f8;
+      color: #123b50;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px 15px;
+      background: #102a43;
+      color: white;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      nav a {
+        display: inline-block;
+        margin: 5px 8px;
+      }
+
+      section {
+        padding: 20px;
+      }
+
+      .metric-table {
+        font-size: 13px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<header>
-    <h1>ESP32 Motor Predictive Maintenance</h1>
-    <nav>
-        <a href="#about">About</a>
-        <a href="#objectives">Objectives</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#technology">Technology</a>
-        <a href="#performance">Performance</a>
-        <a href="#team">Team</a>
-    </nav>
-</header>
+  <header>
+    <h1>ESP32 Motor Failure Monitoring &amp; Edge AI Predictive Maintenance</h1>
+    <p>IoT-Based Real-Time Motor Condition Monitoring Using Machine Learning</p>
+  </header>
 
-<div class="hero">
-    <h2>ESP32 Motor Failure Monitoring & Edge AI</h2>
-    <p>
-        An IoT and Machine Learning based predictive maintenance
-        system for real-time motor health monitoring, fault diagnosis,
-        and early failure detection.
-    </p>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#objectives">Objectives</a>
+    <a href="#system">System</a>
+    <a href="#metrics">Performance</a>
+    <a href="#team">Team</a>
+    <a href="#demo">Demo</a>
+  </nav>
 
-    <a class="btn"
-       href="https://github.com/chetan-mi/IoT_Failure_Testing_Using_ML">
-       View GitHub Repository
-    </a>
-</div>
+  <main class="container">
 
-<section id="about">
-    <h2>Project Abstract</h2>
-    <p>
-        This project develops an intelligent motor monitoring system
-        using ESP32, multiple sensors, and Machine Learning.
-        The system collects motor temperature, humidity, vibration,
-        acceleration, gyroscope, and current readings.
-    </p>
-    <br>
-    <p>
-        Sensor data is transferred to a Python Flask server through
-        Wi-Fi or USB Serial communication. A Random Forest classifier
-        analyzes the readings and identifies motor conditions such as
-        NORMAL, BEARING_FAULT, OVERLOAD, and MOTOR_OFF.
-    </p>
-</section>
+    <section id="about">
+      <h2>About the Project</h2>
+      <p>
+        This project develops an IoT-based motor failure monitoring system
+        using an ESP32 microcontroller, sensors, and machine learning.
+        Sensor readings are collected from the motor and transmitted to a
+        Python Flask application for analysis and failure classification.
+      </p>
+      <p>
+        The system is designed to identify motor operating conditions and
+        detect potential faults such as bearing faults, overload conditions,
+        and motor-off states.
+      </p>
+      <div class="notice">
+        <strong>Implementation note:</strong> The current architecture performs
+        machine-learning inference in the Python Flask application. The ESP32
+        collects and transmits sensor data.
+      </div>
+    </section>
 
-<section id="objectives">
-    <h2>Project Objectives</h2>
-    <div class="card-container">
-        <div class="card">
-            <h3>Real-Time Monitoring</h3>
-            <p>Monitor motor parameters continuously using ESP32 sensors.</p>
-        </div>
-        <div class="card">
-            <h3>Fault Detection</h3>
-            <p>Identify abnormal motor conditions using Machine Learning.</p>
-        </div>
-        <div class="card">
-            <h3>Predictive Maintenance</h3>
-            <p>Identify potential motor problems to support timely maintenance.</p>
-        </div>
-        <div class="card">
-            <h3>Dashboard</h3>
-            <p>Visualize sensor readings and motor health in real time.</p>
-        </div>
-    </div>
-</section>
+    <section id="objectives">
+      <h2>Project Objectives</h2>
+      <ul>
+        <li>Monitor motor operating conditions using sensors connected to ESP32.</li>
+        <li>Collect vibration, temperature, and current-related measurements.</li>
+        <li>Transmit sensor readings through Wi-Fi or USB serial communication.</li>
+        <li>Use a Random Forest model to classify motor operating conditions.</li>
+        <li>Display sensor information and predictions through a Flask dashboard.</li>
+        <li>Evaluate system performance using deployment metrics.</li>
+      </ul>
+    </section>
 
-<section id="architecture">
-    <h2>System Architecture</h2>
-    <div class="card">
-        <p><b>Step 1:</b> ESP32 Sensors collect motor parameters.</p>
-        <p>↓</p>
-        <p><b>Step 2:</b> Wi-Fi HTTP / USB Serial communication.</p>
-        <p>↓</p>
-        <p><b>Step 3:</b> Python Flask server receives sensor data.</p>
-        <p>↓</p>
-        <p><b>Step 4:</b> Random Forest Machine Learning classification.</p>
-        <p>↓</p>
-        <p><b>Step 5:</b> Dashboard displays motor health and fault predictions.</p>
-    </div>
-</section>
+    <section id="system">
+      <h2>System Architecture and Technologies</h2>
 
-<section id="technology">
-    <h2>Hardware and Software Technologies</h2>
-    <div class="card-container">
-        <div class="card">
-            <h3>Hardware</h3>
-            <p>ESP32 Development Board</p>
-            <p>MPU6050 Sensor</p>
-            <p>DHT22 Sensor</p>
-            <p>SW-420 Vibration Sensor</p>
-            <p>Motor and Current Sensor</p>
-        </div>
+      <h3>Hardware Components</h3>
+      <ul>
+        <li>ESP32 microcontroller</li>
+        <li>MPU6050 vibration and motion sensor</li>
+        <li>DHT22 temperature and humidity sensor</li>
+        <li>SW-420 vibration sensor</li>
+        <li>Motor current sensing module</li>
+      </ul>
 
-        <div class="card">
-            <h3>Software</h3>
-            <p>Python and Flask</p>
-            <p>Scikit-learn</p>
-            <p>HTML, CSS and JavaScript</p>
-            <p>SQLite Database</p>
-            <p>Arduino IDE</p>
-        </div>
+      <h3>Software and Technologies</h3>
+      <ul>
+        <li>Python</li>
+        <li>Flask web framework</li>
+        <li>Scikit-learn Random Forest classifier</li>
+        <li>HTML, CSS and JavaScript</li>
+        <li>Wi-Fi HTTP communication / USB serial communication</li>
+        <li>Joblib model serialization</li>
+      </ul>
 
-        <div class="card">
-            <h3>Machine Learning</h3>
-            <p>Random Forest Classifier</p>
-            <p>Isolation Forest</p>
-            <p>Supervised Learning</p>
-            <p>Anomaly Detection</p>
-        </div>
-    </div>
-</section>
+      <h3>Failure Classification</h3>
+      <ul>
+        <li><strong>NORMAL:</strong> Normal motor operating condition.</li>
+        <li><strong>BEARING_FAULT:</strong> Possible bearing-related fault.</li>
+        <li><strong>OVERLOAD:</strong> Possible motor overload condition.</li>
+        <li><strong>MOTOR_OFF:</strong> Motor switched off or not operating.</li>
+      </ul>
+    </section>
 
-<section id="performance">
-    <h2>Performance Evaluation</h2>
-    <p>
-        The system is evaluated using deployment performance metrics
-        to assess its efficiency under representative operating conditions.
-    </p>
+    <section id="metrics">
+      <h2>Performance Evaluation</h2>
+      <p>
+        The system will be evaluated under representative motor operating
+        conditions. The following deployment metrics will be measured and
+        reported using actual experimental observations.
+      </p>
 
-    <table>
-        <tr>
+      <table class="metric-table">
+        <thead>
+          <tr>
             <th>Metric</th>
-            <th>Purpose</th>
-            <th>Measured Result</th>
-        </tr>
-        <tr>
-            <td>Latency</td>
-            <td>Sensor request and prediction response time</td>
+            <th>Measurement Method</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Inference Latency</td>
+            <td>Time taken by the Flask application to produce a prediction.</td>
             <td>To be measured</td>
-        </tr>
-        <tr>
+          </tr>
+          <tr>
             <td>Memory Usage</td>
-            <td>RAM consumed during application execution</td>
+            <td>RAM consumed by the Python application and model.</td>
             <td>To be measured</td>
-        </tr>
-        <tr>
+          </tr>
+          <tr>
             <td>Throughput</td>
-            <td>Requests processed per second</td>
+            <td>Number of sensor samples processed per second.</td>
             <td>To be measured</td>
-        </tr>
-    </table>
-</section>
+          </tr>
+        </tbody>
+      </table>
 
-<section>
-    <h2>Fault Detection Categories</h2>
-    <div class="card-container">
-        <div class="card">
-            <h3>NORMAL</h3>
-            <p>Motor operating under normal conditions.</p>
+      <div class="notice">
+        Do not report estimated values as measured results. Update this table
+        after conducting the experiments.
+      </div>
+    </section>
+
+    <section id="team">
+      <h2>Project Team</h2>
+
+      <div class="team-grid">
+        <div class="team-card">
+          <strong>Chetan M Irtikoppa</strong>
+          USN: 1BM26SCS10
         </div>
-        <div class="card">
-            <h3>BEARING FAULT</h3>
-            <p>Abnormal vibration indicating a possible bearing problem.</p>
+
+        <div class="team-card">
+          <strong>Manthesh C</strong>
+          USN: 1BM26SCS16
         </div>
-        <div class="card">
-            <h3>OVERLOAD</h3>
-            <p>Excessive current and temperature conditions.</p>
+
+        <div class="team-card">
+          <strong>NK Deepika</strong>
+          USN: 1BM26SCS19
         </div>
-        <div class="card">
-            <h3>MOTOR OFF</h3>
-            <p>Motor is not operating.</p>
-        </div>
-    </div>
-</section>
+      </div>
 
-<section id="team">
-    <h2>Project Team</h2>
-    <div class="team">
-        <p><b>Team Member 1:</b> Chetan M Irtikoppa - 1BM26SCS10</p>
-        <p><b>Team Member 2:</b> Manthesh C  - 1BM26SCS16</p>
-        <p><b>Team Member 3:</b> NK Deepika - 1BM26SCS19</p>
-        <br>
-        <p><b>Project Guide:</b> Dr. Umadevi V</p>
-        <p><b>Designation:</b> Associate Professor</p>
-    </div>
-</section>
+      <h3>Project Guide</h3>
+      <p>Dr. Umadevi V, Associate Professor</p>
 
-<section>
-    <h2>College Affiliation</h2>
-    <p>
-        Postgraduate, 1th Semester<br>
-        Department of Computer Science and Engineering<br>
-        B.M.S. College of Engineering<br>
-        P.O. Box No. 1908, Bull Temple Road,<br>
-        Bengaluru, Karnataka – 560019, India.
-    </p>
-    <br>
-    <p><b>Project Duration:</b> October 2026 – January 2027</p>
-    <p><b>Academic Year:</b> 2026–2027</p>
-</section>
+      <h3>Institutional Affiliation</h3>
+      <p>
+        Postgraduate, 1th Semester, Department of CSE,
+        B.M.S. College of Engineering, P.O. Box No. 1908,
+        Bull Temple Road, Bengaluru, Karnataka 560019, India.
+      </p>
 
-<section>
-    <h2>Project Demonstration</h2>
-    <p><b>Live Demo:</b> [Add your application URL]</p>
-    <p><b>Demo Video:</b> [Add your video URL]</p>
-    <p><b>Source Code:</b>
-        <a href="https://github.com/chetan-mi/IoT_Failure_Testing_Using_ML">
-        GitHub Repository</a>
-    </p>
-</section>
+      <p><strong>Project Duration:</strong> October 2026 – January 2027</p>
+    </section>
 
-<footer>
-    <p>ESP32 Motor Failure Monitoring & Edge AI Predictive Maintenance</p>
-    <p>Department of Computer Science and Engineering</p>
-    <p>B.M.S. College of Engineering, Bengaluru</p>
-    <p>2026–2027</p>
-</footer>
+    <section id="demo">
+      <h2>Project Repository and Demonstration</h2>
+
+      <p>
+        Access the source code and project files through the GitHub repository.
+      </p>
+
+      <a
+        class="button"
+        href="https://github.com/chetan-mi/IoT_Failure_Testing_Using_ML"
+        target="_blank"
+        rel="noopener noreferrer">
+        View GitHub Repository
+      </a>
+
+      <a
+        class="button secondary"
+        href="https://github.com/chetan-mi/IoT_Failure_Testing_Using_ML#readme"
+        target="_blank"
+        rel="noopener noreferrer">
+        View README
+      </a>
+
+      <h3>Live Demonstration</h3>
+      <p>
+        The Flask application provides a dashboard for viewing incoming sensor
+        readings and motor failure predictions.
+      </p>
+      <p><strong>Application URL:</strong> Run locally using
+        <code>python app.py</code> and open
+        <code>http://127.0.0.1:5000</code>.
+      </p>
+
+      <h3>Demo Video</h3>
+      <p>Demo video link will be added here after uploading the demonstration.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>ESP32 Motor Failure Monitoring &amp; Edge AI Predictive Maintenance</p>
+    <p>B.M.S. College of Engineering | Department of CSE | 2026–2027</p>
+  </footer>
 
 </body>
 </html>
